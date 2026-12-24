@@ -1,0 +1,44 @@
+
+venv/
+__pycache__/
+instance/
+.env
+*.db
+*.sqlite3
+staticfiles/
+model.pkl
+cookies.txt
+
+
+
+
+
+
+
+
+# # Virtual environment
+# venv/
+# .venv/
+
+# # Environment secrets — NEVER commit these
+# .env
+
+# # Python cache
+# __pycache__/
+# *.pyc
+# *.pyo
+
+# # SQLite databases (local only)
+# *.db
+# *.sqlite3
+
+# # Trained ML models (regenerate with `flask train` / `manage.py train_model`)
+# *.joblib
+# *.pkl
+
+# # VS Code settings
+# .vscode/
+
+# # OS files
+# .DS_Store
+# Thumbs.db
