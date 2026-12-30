@@ -4,12 +4,15 @@ from functools import wraps
  
 from dotenv import load_dotenv
 from flask import Flask, render_template, request, jsonify, session
+from flasgger import Swagger
 from flask_sqlalchemy import SQLAlchemy
+
 from werkzeug.security import generate_password_hash, check_password_hash
  
 load_dotenv()
  
 app = Flask(__name__)
+swagger = Swagger(app)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
     "DATABASE_URL", "sqlite:///studenttrack.db")
@@ -110,6 +113,26 @@ def register():
  
 @app.post("/api/login")
 def login():
+    """
+    Login user
+    ---
+    tags:
+      - Auth
+    parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          type: object
+          properties:
+            username:
+              type: string
+            password:
+              type: string
+    responses:
+      200:
+        description: Login successful
+    """
     data = request.get_json(silent=True) or {}
     user = User.query.filter_by(username=str(data.get("username", ""))).first()
     if not user or not check_password_hash(
@@ -136,6 +159,13 @@ def me():
 @app.get("/api/students")
 @login_required
 def list_students():
+    """
+    Get all students for the logged-in user
+    ---
+    responses:
+      200:
+        description: A list of students
+    """
     rows = (Student.query.filter_by(user_id=session["user_id"])
             .order_by(Student.id.desc()).all())
     return jsonify([s.to_dict() for s in rows])
@@ -144,6 +174,30 @@ def list_students():
 @app.post("/api/students")
 @login_required
 def create_student():
+    """
+    Add a new student
+    ---
+    tags:
+      - Students
+    parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          type: object
+          properties:
+            name:
+              type: string
+            hours:
+              type: number
+            attendance:
+              type: number
+            previous:
+              type: number
+    responses:
+      201:
+        description: Student created
+    """
     values, error = parse_student(request.get_json(silent=True) or {})
     if error:
         return jsonify(error=error), 400
