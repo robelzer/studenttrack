@@ -96,6 +96,30 @@ def home():
 # ---------- Auth API ----------
 @app.post("/api/register")
 def register():
+    """
+    Register a new user
+    ---
+    tags:
+      - Auth
+    parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          type: object
+          properties:
+            username:
+              type: string
+            password:
+              type: string
+    responses:
+      201:
+        description: User registered successfully
+      400:
+        description: Invalid username or password length
+      409:
+        description: Username already taken
+    """
     data = request.get_json(silent=True) or {}
     username = str(data.get("username", "")).strip()
     password = str(data.get("password", ""))
@@ -144,6 +168,15 @@ def login():
  
 @app.post("/api/logout")
 def logout():
+    """
+    Logout current user
+    ---
+    tags:
+      - Auth
+    responses:
+      200:
+        description: Logged out successfully
+    """
     session.clear()
     return jsonify(ok=True)
  
@@ -210,6 +243,25 @@ def create_student():
 @app.delete("/api/students/<int:student_id>")
 @login_required
 def delete_student(student_id):
+    """
+    Delete a student by ID
+    ---
+    tags:
+      - Students
+    parameters:
+      - name: student_id
+        in: path
+        type: integer
+        required: true
+        description: ID of the student to delete
+    responses:
+      204:
+        description: Student deleted successfully
+      401:
+        description: Login required
+      404:
+        description: Student not found
+    """
     student = get_my_student(student_id)
     if student is None:
         return jsonify(error="Student not found"), 404
@@ -221,6 +273,27 @@ def delete_student(student_id):
 @app.get("/api/students/<int:student_id>/predict")
 @login_required
 def predict(student_id):
+    """
+    Predict student pass chance using ML model
+    ---
+    tags:
+      - Machine Learning
+    parameters:
+      - name: student_id
+        in: path
+        type: integer
+        required: true
+        description: ID of the student to predict
+    responses:
+      200:
+        description: Pass chance percentage and risk level
+      401:
+        description: Login required
+      404:
+        description: Student not found
+      503:
+        description: ML model not trained yet
+    """
     student = get_my_student(student_id)
     if student is None:
         return jsonify(error="Student not found"), 404
